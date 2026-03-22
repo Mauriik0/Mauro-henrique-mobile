@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Mauro Henrique — AI Filmmaker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400&family=Cormorant+Garamond:ital,wght@0,300;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080808;
+    --surface: #0f0f0f;
+    --border: #1c1c1c;
+    --text: #e8e2d9;
+    --muted: #4a4540;
+    --accent: #c8b89a;
+    --hot: #e84a2f;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* GRAIN */
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 999; opacity: 0.25;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 20px 24px;
+    transition: background 0.3s, border-color 0.3s;
+    border-bottom: 1px solid transparent;
+  }
+  nav.scrolled { background: rgba(8,8,8,0.95); border-color: var(--border); backdrop-filter: blur(10px); }
+  .nav-logo { font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: 0.15em; color: var(--text); text-decoration: none; }
+  .nav-contact {
+    font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--hot); border: 1px solid rgba(232,74,47,0.4);
+    padding: 6px 14px; text-decoration: none; transition: all 0.2s;
+  }
+  .nav-contact:active { background: var(--hot); color: #fff; }
+
+  /* HERO */
+  .hero {
+    min-height: 100svh;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 0 24px 56px;
+    position: relative; overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 40% at 90% 15%, rgba(232,74,47,0.08) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 50% at 5% 90%, rgba(200,184,154,0.04) 0%, transparent 60%);
+  }
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 59px, rgba(255,255,255,0.012) 59px, rgba(255,255,255,0.012) 60px),
+      repeating-linear-gradient(90deg, transparent, transparent 59px, rgba(255,255,255,0.012) 59px, rgba(255,255,255,0.012) 60px);
+  }
+  .hero-index {
+    position: absolute; top: 88px; right: 24px;
+    font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--muted); writing-mode: vertical-rl;
+    opacity: 0; animation: fadeIn 1s forwards 1s;
+  }
+  .hero-content { position: relative; z-index: 2; }
+  .hero-eyebrow {
+    font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--hot); margin-bottom: 16px;
+    opacity: 0; animation: fadeUp 0.7s forwards 0.2s;
+  }
+  .hero-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(68px, 22vw, 110px);
+    line-height: 0.88; letter-spacing: -0.01em;
+    color: var(--text);
+    opacity: 0; animation: fadeUp 0.7s forwards 0.4s;
+  }
+  .hero-name .outline { color: transparent; -webkit-text-stroke: 1px rgba(200,184,154,0.35); }
+  .hero-sub {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic; font-size: 15px;
+    color: var(--muted); line-height: 1.5;
+    margin-top: 20px; max-width: 280px;
+    opacity: 0; animation: fadeUp 0.7s forwards 0.6s;
+  }
+  .hero-cta {
+    display: flex; gap: 12px; margin-top: 32px;
+    opacity: 0; animation: fadeUp 0.7s forwards 0.8s;
+  }
+  .btn-primary {
+    font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase;
+    background: var(--accent); color: var(--bg);
+    padding: 14px 24px; text-decoration: none; font-family: 'DM Mono', monospace;
+    transition: opacity 0.2s;
+  }
+  .btn-primary:active { opacity: 0.8; }
+  .btn-secondary {
+    font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase;
+    border: 1px solid var(--border); color: var(--muted);
+    padding: 14px 24px; text-decoration: none; font-family: 'DM Mono', monospace;
+    transition: all 0.2s;
+  }
+  .btn-secondary:active { border-color: var(--accent); color: var(--accent); }
+
+  /* MARQUEE */
+  .marquee-wrap {
+    overflow: hidden; padding: 14px 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .marquee-track { display: flex; animation: marquee 18s linear infinite; white-space: nowrap; }
+  .marquee-item { font-family: 'Bebas Neue', sans-serif; font-size: 12px; letter-spacing: 0.2em; color: var(--muted); padding: 0 28px; }
+  .marquee-dot { color: var(--hot); }
+  @keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+  /* SECTIONS */
+  .section { padding: 72px 24px; }
+  .section-label {
+    font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--hot); margin-bottom: 32px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .section-label::after { content:''; flex:1; height:1px; background:var(--border); max-width:60px; }
+
+  .mob-tabs { display:flex; gap:6px; overflow-x:auto; padding-bottom:16px; margin-bottom:20px; scrollbar-width:none; }
+  .mob-tabs::-webkit-scrollbar { display:none; }
+  .mob-tab {
+    font-family:'DM Mono',monospace; font-size:10px; letter-spacing:0.12em;
+    text-transform:uppercase; padding:8px 16px; white-space:nowrap;
+    background:var(--surface); border:1px solid var(--border);
+    color:var(--muted); cursor:pointer; transition:all 0.2s; flex-shrink:0;
+  }
+  .mob-tab.active { background:var(--hot); border-color:var(--hot); color:#fff; }
+  .work-item.hidden { display:none; }
+
+  /* WORK — vertical stack on mobile */
+  .work-list { display: flex; flex-direction: column; gap: 2px; }
+
+  .work-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    text-decoration: none;
+    display: block;
+    transition: border-color 0.2s;
+    position: relative;
+  }
+  .work-item:active { border-color: var(--accent); }
+
+  .work-thumb {
+    width: 100%; aspect-ratio: 16/9;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+  .work-thumb-text {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(22px, 7vw, 40px);
+    color: rgba(255,255,255,0.05);
+    letter-spacing: 0.1em; text-align: center;
+    padding: 16px; line-height: 1.1;
+    user-select: none;
+  }
+  .work-arrow {
+    position: absolute; bottom: 14px; right: 16px;
+    font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--accent); opacity: 0.7;
+  }
+  .work-info {
+    padding: 16px 20px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .work-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px; font-weight: 300; color: var(--text);
+  }
+  .work-cat {
+    font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--hot); border: 1px solid rgba(232,74,47,0.3);
+    padding: 3px 8px;
+  }
+  .work-date { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+  /* ABOUT */
+  .about-intro {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(22px, 6vw, 32px);
+    font-weight: 300; line-height: 1.2; color: var(--text);
+    margin-bottom: 28px;
+  }
+  .about-intro em { font-style: italic; color: var(--accent); }
+  .about-text { color: var(--muted); line-height: 1.9; margin-bottom: 32px; }
+  .stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin-bottom: 32px; }
+  .stat-box {
+    background: var(--surface); border: 1px solid var(--border);
+    padding: 20px 16px;
+  }
+  .stat-n { font-family: 'Bebas Neue', sans-serif; font-size: 40px; color: var(--text); line-height: 1; }
+  .stat-l { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
+  .clients-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+  .client-pill {
+    font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted); border: 1px solid var(--border); padding: 6px 12px;
+  }
+
+  /* SKILLS */
+  .skills-section { background: var(--surface); }
+  .skill-block { margin-bottom: 32px; }
+  .skill-block:last-child { margin-bottom: 0; }
+  .skill-title {
+    font-family: 'Bebas Neue', sans-serif; font-size: 18px;
+    letter-spacing: 0.1em; color: var(--accent);
+    padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .skill-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .skill-tag {
+    font-size: 10px; letter-spacing: 0.08em;
+    color: var(--muted); padding: 6px 12px;
+    border: 1px solid var(--border);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .skill-tag::before { content:''; width:3px; height:3px; background:var(--hot); border-radius:50%; }
+
+  .skill-min-row { padding:16px 0; border-bottom:1px solid var(--border); }
+  .skill-min-row:last-child { border-bottom:none; }
+  .skill-min-label { font-family:'Bebas Neue',sans-serif; font-size:14px; letter-spacing:0.1em; color:var(--accent); display:block; margin-bottom:10px; }
+
+  /* CONTACT */
+  .contact-big {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(52px, 16vw, 80px);
+    line-height: 0.88; color: var(--text);
+    margin-bottom: 40px;
+  }
+  .contact-big span { color: transparent; -webkit-text-stroke: 1px rgba(200,184,154,0.3); }
+  .contact-list { display: flex; flex-direction: column; gap: 2px; }
+  .contact-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 18px 20px; border: 1px solid var(--border);
+    color: var(--text); text-decoration: none; font-size: 12px;
+    background: var(--surface); transition: border-color 0.2s;
+    position: relative; overflow: hidden;
+  }
+  .contact-row:active { border-color: var(--accent); }
+  .contact-row-arrow { color: var(--accent); font-size: 16px; }
+
+  /* FOOTER */
+  footer {
+    padding: 24px;
+    border-top: 1px solid var(--border);
+    text-align: center; color: var(--muted);
+    font-size: 10px; letter-spacing: 0.1em;
+    line-height: 2;
+  }
+
+  /* REVEAL */
+  .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+  /* VIDEO MODAL */
+  .video-modal {
+    position: fixed; inset: 0; z-index: 2000;
+    background: rgba(0,0,0,0.92);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s;
+    backdrop-filter: blur(8px);
+  }
+  .video-modal.open { opacity: 1; pointer-events: all; }
+  .video-modal-inner {
+    position: relative;
+    width: min(90vw, 1000px);
+    aspect-ratio: 16/9;
+    background: #000;
+    border: 1px solid var(--border);
+  }
+  .video-modal iframe {
+    width: 100%; height: 100%; border: none;
+  }
+  .video-modal-close {
+    position: absolute; top: -40px; right: 0;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 13px; letter-spacing: 0.2em;
+    color: var(--muted); cursor: pointer;
+    background: none; border: none;
+    transition: color 0.2s;
+  }
+  .video-modal-close:hover { color: var(--accent); }
+
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="nav-logo">MH</a>
+  <a href="#contact" class="nav-contact">Hire me</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-index">São Paulo · 2025</div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">AI Filmmaker · Motion Designer · VJ</p>
+    <h1 class="hero-name">MAURO<br><span class="outline">HENRIQUE</span></h1>
+    <p class="hero-sub">Working at the edge of cinema, code and artificial intelligence.</p>
+    <div class="hero-cta">
+      <a href="#work" class="btn-primary">View Work</a>
+      <a href="#about" class="btn-secondary">About</a>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span class="marquee-item">AI Filmmaking <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Motion Design <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">VJ / Live Visuals <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Video Editing <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Generative AI <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Projection Mapping <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">UX/UI Design <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">AI Filmmaking <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Motion Design <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">VJ / Live Visuals <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Video Editing <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Generative AI <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Projection Mapping <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">UX/UI Design <span class="marquee-dot">✦</span></span>
+  </div>
+</div>
+
+<!-- WORK -->
+<section class="section" id="work">
+  <p class="section-label reveal">Selected Work</p>
+
+  <!-- TABS -->
+  <div class="mob-tabs reveal" id="mobTabs">
+    <button class="mob-tab active" data-cat="all">All</button>
+    <button class="mob-tab" data-cat="web">Web</button>
+    <button class="mob-tab" data-cat="ai">AI</button>
+    <button class="mob-tab" data-cat="editing">Editing</button>
+    <button class="mob-tab" data-cat="motion">Motion</button>
+    <button class="mob-tab" data-cat="social">Social</button>
+    <button class="mob-tab" data-cat="vj">VJ</button>
+  </div>
+
+  <div class="work-list reveal" id="mobileWorkList">
+
+    <!-- WEB -->
+  </div>
+</section>
+
+<footer>
+  <div>&#169; 2025 Mauro Henrique</div>
+  <div>AI Filmmaker · Motion Designer · SP, Brazil</div>
+</footer>
+
+<script>
+
+  // Video modal
+  function openVideo(el) {
+    const id = el.dataset.video;
+    if (!id) return;
+    document.getElementById('videoFrame').src = 'https://drive.google.com/file/d/' + id + '/preview';
+    document.getElementById('videoModal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal() {
+    document.getElementById('videoModal').classList.remove('open');
+    document.getElementById('videoFrame').src = '';
+    document.body.style.overflow = '';
+  }
+  function closeVideo(e) {
+    if (e.target === document.getElementById('videoModal')) closeModal();
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+  // Tabs
+  document.querySelectorAll('.mob-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.mob-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      const cat = tab.dataset.cat;
+      document.querySelectorAll('.work-item').forEach(item => {
+        item.classList.toggle('hidden', cat !== 'all' && item.dataset.cat !== cat);
+      });
+    });
+  });
+
+  // Nav scroll
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 50));
+
+  // Reveal
+  const obs = new IntersectionObserver(es => {
+    es.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.reveal').forEach(r => obs.observe(r));
+
+  // Email - rendered by JS so Cloudflare cannot intercept it
+  (function(){
+    const e=['Santosmm26','gmail.com'].join('@');
+    const link=document.getElementById('emailLink');
+    const text=document.getElementById('emailText');
+    if(link) link.href='mailto:'+e;
+    if(text) text.textContent=e;
+  })();
+</script>
+
+<!-- VIDEO MODAL -->
+<div class="video-modal" id="videoModal" onclick="closeVideo(event)">
+  <div class="video-modal-inner" id="videoModalInner">
+    <button class="video-modal-close" onclick="closeModal()">&#10005; CLOSE</button>
+    <iframe id="videoFrame" src="" allowfullscreen allow="autoplay"></iframe>
+  </div>
+</div>
+
+</body>
+</html>
